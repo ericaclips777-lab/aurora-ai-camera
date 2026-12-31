@@ -1,0 +1,32 @@
+{
+  "name": "Aurora AI Camera",
+  "short_name": "Aurora AI",
+  "description": "Capture Smarter. Live Better. Privacy-first on-device AI camera with real-time pose wireframe alignment and candid emotion auto-capture.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#070D1A",
+  "theme_color": "#070D1A",
+  "categories": ["photo", "utilities", "lifestyle"],
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

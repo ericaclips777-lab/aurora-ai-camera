@@ -1,0 +1,49 @@
+rules_version = '2';
+
+// Aurora AI Camera — Strict Production Firestore Rules
+// Every user can only read/write their own scoped documents.
+// Media stays local in IndexedDB unless the user opts into cloud metadata sync.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    // Default deny everything
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    match /users/{userId} {
+      allow read, create, update, delete: if isOwner(userId);
+
+      // Synced capture metadata (emotion tags, timestamps, settings — no raw biometric uploads required)
+      match /captures/{captureId} {
+        allow read, delete: if isOwner(userId);
+        allow create, update: if isOwner(userId)
+          && request.resource.data.keys().hasOnly([
+            'id', 'type', 'createdAt', 'emotionMood', 'emotionScore',
+            'sceneScore', 'alignmentScore', 'sessionId', 'favorite', 'notes', 'width', 'height'
+          ])
+          && request.resource.data.type in ['photo', 'video'];
+      }
+
+      // Synced camera preferences
+      match /preferences/{prefId} {
+        allow read, create, update, delete: if isOwner(userId);
+      }
+
+      // Optional saved face profile labels owned strictly by the user
+      match /savedFaces/{faceId} {
+        allow read, delete: if isOwner(userId);
+        allow create, update: if isOwner(userId)
+          && request.resource.data.label is string
+          && request.resource.data.label.size() <= 80;
+      }
+    }
+  }
+}
